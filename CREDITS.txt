@@ -1,0 +1,5 @@
+3D model: "Giant Snow Globe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Modified: baked snow animations removed; glass and snow are re-rendered by the page.
+
+Music: "Silent Night" (Franz Xaver Gruber, 1818), public domain, synthesised in the browser.

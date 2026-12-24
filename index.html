@@ -1,509 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snow Globe Wishes</title>
-<meta name="claude:search" content="A personalised Christmas greeting inside a 3D snow globe. Light the tree, open presents with private notes, and shake the globe until the snow spells a name. Make your own and share it as a link, in English or Romanian.">
-<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#070b18">
+<title>Un glob de zăpadă pentru tine</title>
+<meta name="description" content="Scutură globul, privește cum ninge și intră în povestea de Crăciun.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ai primit un glob de zăpadă 🎄">
+<meta property="og:description" content="Scutură-l și vezi ce se ascunde înăuntru.">
+<meta property="og:image" content="https://claudiu1910.github.io/snow-globe/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0b1533;--panel:#14214a;--snow:#eaf2ff;--amber:#ffc56b;--berry:#b3263e;--mint:#4fd1b5}
+:root{--night:#070b18;--amber:#ffc46b;--berry:#a3223a;--cream:#f3e9d2;--ink:#3a2418;--snow:#f2f6ff;
+ --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--snow);font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
 [hidden]{display:none!important}
-#stage{position:fixed;inset:0}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--snow);font:600 18px/1.4 "Cormorant Garamond",Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;touch-action:none}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
-h1,h2,.script{font-family:"Berkshire Swash",cursive;font-weight:400;line-height:1.15}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:999px;padding:.75rem 1.4rem;font-weight:700;background:var(--amber);color:#2a1703}
-button.quiet{background:rgba(234,242,255,.13);color:var(--snow)}
-:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
-#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 1.1rem) 3.6rem 2rem;text-align:center;pointer-events:none;text-shadow:0 2px 14px #000}
-#top h1{font-size:clamp(1.7rem,5.5vw,3rem);color:var(--amber);overflow-wrap:anywhere}
-#top p{max-width:34rem;margin:.3rem auto 0}
-#bottom{position:fixed;left:0;right:0;bottom:0;padding:1rem 1rem calc(env(safe-area-inset-bottom) + 1.2rem);display:flex;flex-direction:column;align-items:center;gap:.7rem;pointer-events:none}
-#bottom>*{pointer-events:auto}
-#actions{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
-.sheet{background:rgba(20,33,74,.94);border-radius:22px;border:1px solid rgba(255,197,107,.35)}
-#card{width:min(32rem,100%);padding:1.1rem 1.3rem;text-align:center;max-height:36vh;overflow:auto}
-#card p{white-space:pre-wrap;overflow-wrap:anywhere}
-#card .script{font-size:1.7rem;color:var(--amber);margin-top:.4rem}
-#note{position:fixed;inset:0;display:grid;place-items:center;padding:1.5rem;background:rgba(5,10,28,.6)}
-#note>div{background:#fdf6e8;color:#3a1d14;width:min(24rem,100%);max-height:80vh;overflow:auto;padding:1.8rem 1.5rem 1.4rem;border-radius:6px;border-top:10px solid var(--berry);text-align:center}
-#note p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.15rem;margin-bottom:1.2rem}
-#note button{background:var(--berry);color:#fff}
-#sound{position:fixed;right:.8rem;top:calc(env(safe-area-inset-top) + .8rem);width:2.8rem;height:2.8rem;padding:0}
-#editor{position:fixed;right:1rem;top:4.6rem;bottom:1rem;width:23rem;overflow:auto;padding:1.3rem}
-#editor h2{font-size:1.8rem;color:var(--amber);margin-bottom:.3rem}
-#editor label,#editor legend{display:block;font-weight:700;margin:.9rem 0 .3rem;font-size:.92rem}
-#editor fieldset{border:0}
-#editor input,#editor textarea,#editor select{width:100%;background:#0b1533;border:1px solid #3a4a80;border-radius:10px;padding:.55rem .7rem}
-#editor textarea{resize:vertical;min-height:4.2rem}
-#editor .gift{margin-bottom:.45rem}
-#editor .row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-#editor .buttons{display:flex;gap:.5rem;margin-top:1.1rem;flex-wrap:wrap}
-#share{margin-top:1rem}
-#share a{color:var(--mint)}
-#share input{margin:.4rem 0}
-.hint{font-size:.85rem;opacity:.8}
-body.editing #top{right:25rem}
-body.editing #bottom{display:none}
-@media(max-width:760px){
- body.editing #stage{bottom:58%}
- body.editing #top{right:0;padding-top:.5rem}
- body.editing #top p{display:none}
- body.editing #top h1{font-size:1.3rem}
- #editor{left:0;right:0;top:42%;bottom:0;width:auto;border-radius:22px 22px 0 0;padding-bottom:calc(env(safe-area-inset-bottom) + 1.3rem)}
+
+/* spoken lines */
+#words,#story{position:fixed;left:0;right:0;text-align:center;pointer-events:none;padding:0 1.4rem;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+#words{top:calc(var(--top) + 6.5vh);isolation:isolate}
+#words:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-3.5rem 0 -2.5rem;background:radial-gradient(closest-side,rgba(5,8,22,.78),rgba(5,8,22,.45) 55%,transparent)}
+#story{bottom:0;padding-top:5rem;padding-bottom:calc(var(--bottom) + 6.4rem);background:linear-gradient(transparent,rgba(5,9,24,.66) 42%,rgba(5,9,24,.84));text-shadow:0 1px 10px #000}
+#story:not(:has(p:not(.sr))){background:none}
+#words p,#story p{animation:appear 1.4s both;overflow-wrap:anywhere}
+.big{font-style:italic;font-size:clamp(2.6rem,12vw,4.4rem);line-height:1.02;color:#ffe2ad}
+.soft{font-style:italic;font-weight:500;font-size:clamp(1.35rem,5.6vw,1.95rem);line-height:1.25}
+#story p{max-width:30rem;margin:0 auto .35rem;white-space:pre-line}
+@media(orientation:landscape){#story{padding-bottom:calc(var(--bottom) + 5.2rem);padding-top:3rem}#story p{margin-bottom:.1rem}}
+#story .hand{font-family:Caveat,cursive;font-size:clamp(1.9rem,8vw,2.6rem);color:#ffe2ad}
+@keyframes appear{from{opacity:0;transform:translateY(10px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+#meter{width:8rem;height:3px;margin:1.1rem auto 0;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#meter i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left;transform:scaleX(0);box-shadow:0 0 12px var(--amber)}
+
+#hint{position:fixed;left:50%;bottom:calc(var(--bottom) + 6.6rem);translate:-50% 0;pointer-events:none;width:4.6rem;opacity:.9}
+#hint svg{width:100%;animation:wiggle 1.5s ease-in-out infinite}
+@keyframes wiggle{0%,55%,100%{transform:rotate(0)}10%{transform:rotate(-17deg)}22%{transform:rotate(15deg)}34%{transform:rotate(-11deg)}46%{transform:rotate(8deg)}}
+
+#dock{position:fixed;left:0;right:0;bottom:calc(var(--bottom) + 1.3rem);display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;padding:0 1rem;pointer-events:none}
+#dock>*{pointer-events:auto;animation:appear 1s both}
+#dock small{width:100%;text-align:center;font-size:.95rem;opacity:.7;pointer-events:none}
+button,.btn{font:600 1.22rem/1 "Cormorant Garamond",Georgia,serif;border:0;border-radius:99px;padding:1rem 1.7rem;cursor:pointer;color:#2b1604;background:linear-gradient(180deg,#ffdc9c,#f0a94a);box-shadow:0 6px 30px rgba(255,170,70,.35);text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{color:var(--snow);background:rgba(20,28,58,.72);box-shadow:inset 0 0 0 1px rgba(255,220,160,.35)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #8fd8ff;outline-offset:3px}
+#sound{position:fixed;right:.8rem;top:calc(var(--top) + .8rem);width:2.9rem;height:2.9rem;padding:0;z-index:5;font-size:1.1rem}
+#veil{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,#fff 0,#e3ecff 40%,#9fb1dc 100%)}
+
+/* maker */
+#maker{position:fixed;left:0;right:0;bottom:0;padding:2.4rem 1.4rem calc(var(--bottom) + 1.1rem);background:linear-gradient(transparent,rgba(5,9,24,.94) 2.6rem);max-height:62vh;overflow:auto}
+#maker .fields{max-width:26rem;margin:0 auto}
+#maker label{display:block;font-size:1rem;color:#ffdca6;margin-top:.55rem}
+#maker input{width:100%;font:500 19px/1.3 "Cormorant Garamond",Georgia,serif;color:var(--snow);background:transparent;border:0;border-bottom:1px solid rgba(255,220,166,.4);border-radius:0;padding:.3rem 0;-webkit-user-select:text;user-select:text}
+#maker input:focus{outline:none;border-bottom:2px solid var(--amber)}
+#maker input::placeholder{color:rgba(242,246,255,.38)}
+#maker .row{display:flex;gap:.7rem;margin-top:1.1rem;justify-content:center;flex-wrap:wrap}
+#share:not(:empty){margin-top:1rem;text-align:center}
+#share input{font-size:16px!important;margin-bottom:.8rem}
+@media(min-width:820px) and (orientation:landscape){
+ #maker{left:auto;top:0;width:26rem;max-height:none;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,transparent,rgba(5,9,24,.9) 3rem);padding:2rem 2rem 2rem 3rem}
+ body.making #words{right:26rem}
 }
+body.making #words{top:calc(var(--top) + 3vh)}
+body.making #words .big{font-size:clamp(2rem,8.4vw,3rem)}
+
+/* postcard */
+#cardview{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:calc(var(--top) + .8rem) 1rem calc(var(--bottom) + .8rem);background:rgba(4,6,16,.8);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);overflow:auto;z-index:4}
+#postcard{width:auto;height:auto;max-width:min(92vw,30rem);max-height:66vh;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:rotate(-1.6deg);animation:drop 1.3s cubic-bezier(.2,.9,.25,1) both;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
+@keyframes drop{from{opacity:0;transform:translateY(-12vh) rotate(9deg) scale(1.14)}to{opacity:1;transform:rotate(-1.6deg)}}
+#cardview .row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+#cardview button{font-size:1.12rem;padding:.85rem 1.3rem}
+.credit{font:500 .78rem/1.3 system-ui,sans-serif;opacity:.55;text-align:center}
+.credit a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
 </head>
 <body>
 <div id="stage"></div>
-<header id="top"><h1 id="title">Snow Globe Wishes</h1><p id="sub">Building the snow globe…</p></header>
-<button id="sound" class="quiet" aria-label="Sound" hidden>♪</button>
-<div id="bottom"><div id="card" class="sheet" hidden></div><div id="actions"></div></div>
-<div id="note" role="dialog" aria-modal="true" hidden><div><p id="noteText"></p><button id="noteClose"></button></div></div>
-<form id="editor" class="sheet" hidden autocomplete="off"></form>
+<div id="veil"></div>
+<div id="words" aria-live="polite"><p class="soft">Se pregătește globul…</p></div>
+<div id="story" aria-live="polite" hidden></div>
+<div id="hint" hidden aria-hidden="true">
+ <svg viewBox="0 0 64 64" fill="none" stroke="#ffe2ad" stroke-width="3" stroke-linecap="round">
+  <rect x="21" y="10" width="22" height="44" rx="5"/><path d="M28 48h8"/><path d="M12 22c-4 6-4 14 0 20M52 22c4 6 4 14 0 20"/><path d="M5 17c-6 9-6 21 0 30M59 17c6 9 6 21 0 30" opacity=".45"/>
+ </svg>
+</div>
+<div id="dock"></div>
+<button id="sound" class="ghost" aria-label="Oprește sunetul" hidden>♪</button>
+<form id="maker" hidden autocomplete="off">
+ <div class="fields">
+  <label for="to">Pentru cine?</label>
+  <input id="to" maxlength="28" placeholder="Maria" enterkeyhint="next">
+  <label for="from">De la cine?</label>
+  <input id="from" maxlength="40" placeholder="Numele tău" enterkeyhint="next">
+  <label for="msg">Un gând, dacă vrei</label>
+  <input id="msg" maxlength="140" placeholder="Să ai casa caldă și inima ușoară." enterkeyhint="done">
+  <div class="row">
+   <button type="submit">Trimite globul</button>
+   <button type="button" id="try" class="ghost">Vezi cum arată</button>
+  </div>
+  <div id="share"></div>
+ </div>
+</form>
+<div id="cardview" hidden role="dialog" aria-label="Cartea poștală">
+ <img id="postcard" alt="">
+ <div class="row">
+  <button id="keep">Păstrează cartea poștală</button>
+  <button id="make" class="ghost">Fă și tu un glob</button>
+  <button id="again" class="ghost">Încă o dată</button>
+ </div>
+ <p class="credit">Model 3D: <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">„Giant Snow Globe” de vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modificat</p>
+</div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
-import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
-import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
-import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-
-/* The public address of the page when it runs inside a sandboxed frame */
-const PUBLIC_URL = 'https://claude.ai/artifact/4dPB56nNpuHRQxzxZP7zkJ';
-
-const $ = id => document.getElementById(id);
-const el = (tag, props={}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const rand = (a,b) => a + Math.random()*(b-a);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------- words ---------- */
-const T = {
- en:{hello:n=>`${n}, a little world is waiting for you`, helloSub:f=>`${f} made it for you. Turn your sound on.`, start:'Wind the music box',
-  lightT:'It is still asleep', lightS:'Tap the star on the tree to wake it.', lightB:'Light the tree',
-  giftT:'Presents have arrived', giftS:(a,b)=>`Tap a present to open it. ${a} of ${b} opened.`, giftB:'Open a present',
-  shakeT:'One last thing', shakeS:'Shake the globe: swipe it quickly from side to side.', shakeB:'Shake it for me',
-  wish:'Merry Christmas!', love:'With love,', again:'Play again', make:'Make one for someone', close:'Keep it close', back:'Back to editing', soundL:'Sound',
-  eT:'Make a snow globe', eS:'It updates as you type.', to:'Who is it for?', from:'Your name', msg:'Your Christmas wish', gifts:'Notes hidden in the presents (up to 3)',
-  giftPh:['A favourite memory…','Something you love about them…','A promise or a little coupon…'], sky:'Sky', skies:['Northern lights','Rosy dawn','Deep violet'],
-  pet:'Who waits by the tree?', pets:['Snowman','Puppy','Cat','Penguin'], tune:'Music box tune', tunes:['Jingle Bells','Silent Night','No music'], lang:'Language',
-  preview:'Preview', create:'Create link', copy:'Copy link', copied:'Link copied', manual:'Select the link and copy it', send:'Send on WhatsApp',
-  linkNote:'The names and notes are stored inside the link itself. Anyone who has the link can read them.', local:'This link only works on this computer until the page is put online.',
-  needName:'Add a name first', defTo:'My dear', defFrom:'Someone who loves you', defMsg:'May your home be warm, your table full and your heart light.'},
- ro:{hello:n=>`${n}, te așteaptă o lume mică`, helloSub:f=>`${f} a făcut-o pentru tine. Pornește sunetul.`, start:'Întoarce cutia muzicală',
-  lightT:'Încă doarme', lightS:'Atinge steaua din brad ca să o trezești.', lightB:'Aprinde bradul',
-  giftT:'Au sosit cadourile', giftS:(a,b)=>`Atinge un cadou ca să-l deschizi. ${a} din ${b} deschise.`, giftB:'Deschide un cadou',
-  shakeT:'Încă un lucru', shakeS:'Scutură globul: trage repede de el stânga-dreapta.', shakeB:'Scutură-l tu',
-  wish:'Crăciun fericit!', love:'Cu drag,', again:'Încă o dată', make:'Fă și tu unul', close:'Păstrează-l aproape', back:'Înapoi la editare', soundL:'Sunet',
-  eT:'Fă un glob de zăpadă', eS:'Se schimbă pe măsură ce scrii.', to:'Pentru cine e?', from:'Numele tău', msg:'Urarea ta de Crăciun', gifts:'Bilețele ascunse în cadouri (maximum 3)',
-  giftPh:['O amintire dragă…','Ceva ce iubești la această persoană…','O promisiune sau un mic voucher…'], sky:'Cerul', skies:['Aurora boreală','Zori trandafirii','Violet adânc'],
-  pet:'Cine așteaptă lângă brad?', pets:['Om de zăpadă','Cățel','Pisică','Pinguin'], tune:'Melodia cutiei muzicale', tunes:['Jingle Bells','Noapte de vis','Fără muzică'], lang:'Limba',
-  preview:'Previzualizare', create:'Creează linkul', copy:'Copiază linkul', copied:'Link copiat', manual:'Selectează linkul și copiază-l', send:'Trimite pe WhatsApp',
-  linkNote:'Numele și bilețelele sunt păstrate chiar în link. Oricine are linkul le poate citi.', local:'Linkul merge doar pe acest calculator până când pagina e pusă online.',
-  needName:'Adaugă întâi un nume', defTo:'Dragul meu', defFrom:'Cineva care te iubește', defMsg:'Să ai casa caldă, masa plină și sufletul ușor.'}
-};
-
-/* ---------- the card lives in the link ---------- */
-const defaults = () => ({l: navigator.language?.startsWith('ro')?'ro':'en', t:'', f:'', m:'', g:['','',''], s:0, p:0, u:0});
-function clean(o){
- const d = defaults(), str=(v,n)=>typeof v==='string'?v.slice(0,n):'', idx=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0;
- return {l:o?.l==='ro'?'ro':o?.l==='en'?'en':d.l, t:str(o?.t,28), f:str(o?.f,40), m:str(o?.m,280), g:[0,1,2].map(i=>str(o?.g?.[i],220)), s:idx(o?.s,3), p:idx(o?.p,4), u:idx(o?.u,3)};
-}
-/* only letters, digits and hyphens, so the link survives every chat app */
-const encode = c => { const b = new TextEncoder().encode(JSON.stringify(c)); return 'w1' + btoa(String.fromCharCode(...b)).replace(/=+$/,'').replace(/\+/g,'-p').replace(/\//g,'-s'); };
-function decode(h){
- if(!h.startsWith('w1')) return null;
- try{ const s = atob(h.slice(2).replace(/-p/g,'+').replace(/-s/g,'/')); return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(s,x=>x.charCodeAt(0))))); }catch{ return null; }
-}
-
-/* ---------- renderer ---------- */
-const stage = $('stage');
-let renderer;
-try{ renderer = new THREE.WebGLRenderer({antialias:true}); }
-catch(e){ $('sub').textContent='This browser cannot draw 3D graphics. Try opening the link in Chrome or Safari.'; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-stage.append(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(34,1,.1,200);
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene,camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256,256), .55, .5, .82);
-composer.addPass(bloom); composer.addPass(new OutputPass());
-
-/* sky */
-const SKIES = [[0x030716,0x1a2c63,0x35d6a8],[0x1b1440,0x8a3f6b,0xffb37a],[0x07031a,0x33206b,0x9a7bff]];
-const skyMat = new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false,
- uniforms:{a:{value:new THREE.Color()},b:{value:new THREE.Color()},c:{value:new THREE.Color()},time:{value:0}},
- vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform vec3 a,b,c;uniform float time;varying vec3 d;
- void main(){float h=clamp(d.y*1.6+.5,0.,1.);vec3 col=mix(b,a,h);
- float w=sin(d.x*9.+time*.25+sin(d.y*7.+time*.18)*1.6)*.5+.5;float band=exp(-pow((d.y-.12-.07*sin(d.x*5.+time*.2))*6.,2.));
- col+=c*w*w*band*.42;
- vec2 q=d.xy*220.;float s=fract(sin(dot(floor(q),vec2(12.99,78.23)))*43758.5);col+=step(.995,s)*smoothstep(.45,.1,length(fract(q)-.5))*(.6+.4*sin(time*2.+s*900.));
- gl_FragColor=vec4(col,1.);}`});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(80,32,24),skyMat));
-
-const hemi = new THREE.HemisphereLight(0xaac4ff,0x2a2040,.7); scene.add(hemi);
-const moon = new THREE.DirectionalLight(0xbdd2ff,.9); moon.position.set(-6,8,7); scene.add(moon);
-const warm = new THREE.PointLight(0xffa94d,0,14,1.6); warm.position.set(0,-.3,1.6); scene.add(warm);
-
-/* ---------- the globe ---------- */
-const globe = new THREE.Group(); scene.add(globe);
-const mat = (color,extra={}) => new THREE.MeshStandardMaterial({color,roughness:.75,flatShading:true,...extra});
-const glow = (color,k=1.6) => { const m = new THREE.MeshBasicMaterial({color}); m.color.multiplyScalar(k); return m; };
-function mesh(geo,m,x=0,y=0,z=0,parent=globe){ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); parent.add(o); return o; }
-const ball = r => new THREE.SphereGeometry(r,16,12);
-const cone = (r,h,n=12) => new THREE.ConeGeometry(r,h,n);
-const cyl = (a,b,h,n=40) => new THREE.CylinderGeometry(a,b,h,n);
-const box = (w,h,d) => new THREE.BoxGeometry(w,h,d);
-const FLOOR=-2.6;
-
-mesh(new THREE.SphereGeometry(5,64,48), new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
- vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;gl_Position=projectionMatrix*p;}',
- fragmentShader:`varying vec3 n,v;void main(){vec3 N=normalize(n),V=normalize(v);float f=pow(1.-abs(dot(N,V)),3.);
- float s=pow(max(dot(N,normalize(vec3(-.5,.6,.65))),0.),70.);gl_FragColor=vec4(vec3(.55,.75,1.)*f*.75+vec3(s*.55),1.);}`})).renderOrder=5;
-mesh(cyl(4.27,3.9,.5,64), mat(0xdfeaff,{roughness:.95,flatShading:false}),0,FLOOR-.25);
-mesh(cyl(3.95,4.5,1.7,64), mat(0x4a2a1c,{roughness:.45,flatShading:false}),0,FLOOR-1.3);
-const gold = mat(0xd9a441,{metalness:.7,roughness:.3,flatShading:false});
-for(const [r,y] of [[3.98,FLOOR-.47],[4.52,FLOOR-2.17]]) mesh(new THREE.TorusGeometry(r,.11,12,72),gold,0,y).rotation.x=Math.PI/2;
-
-/* name plate on the wooden base */
-const plateCanvas = el('canvas',{width:1024,height:192});
-const plateTex = new THREE.CanvasTexture(plateCanvas); plateTex.colorSpace=THREE.SRGBColorSpace;
-mesh(new THREE.CylinderGeometry(4.3,4.45,.8,48,1,true,-.55,1.1), new THREE.MeshBasicMaterial({map:plateTex,transparent:true}),0,FLOOR-1.3);
-function drawPlate(name){
- const g=plateCanvas.getContext('2d'); g.clearRect(0,0,1024,192);
- g.fillStyle='#d9a441'; g.beginPath(); g.roundRect(112,16,800,160,30); g.fill();
- g.fillStyle='#3a1d08'; g.textAlign='center'; g.textBaseline='middle'; g.font='104px "Berkshire Swash", cursive';
- g.fillText(name,512,100,740); plateTex.needsUpdate=true;
-}
-
-/* tree */
-const tree = new THREE.Group(); tree.position.set(.2,FLOOR,-.7); globe.add(tree);
-mesh(cyl(.22,.3,.7,10),mat(0x5a3720),0,.3,0,tree);
-const tiers=[[1.75,1.7,1.25],[1.45,1.55,2.05],[1.12,1.4,2.8],[.78,1.2,3.5]];
-for(const [r,h,y] of tiers){ mesh(cone(r,h,11),mat(0x17664a),0,y,0,tree); mesh(cone(r*.5,h*.45,11),mat(0xcfe6ef),0,y+h*.29,0,tree).scale.set(1.04,1,1.04); }
-const starShape = new THREE.Shape();
-for(let i=0;i<10;i++){ const a=i*Math.PI/5+Math.PI/2, r=i%2?.17:.4; starShape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r); }
-const starMat = glow(0xffd36b,.55);
-const star = mesh(new THREE.ExtrudeGeometry(starShape,{depth:.12,bevelEnabled:false}),starMat,0,4.3,-.06,tree);
-const bulbs=[], HUES=[0xff5a6e,0xffd36b,0x5ce1ff,0x8dff9a,0xd99bff];
-for(let i=0;i<110;i++){
- const k=i/110, y=.62+k*3.2, a=k*Math.PI*13;
- /* radius of the widest tier at this height, so the garland sits on the branches */
- const r=Math.max(...tiers.map(([R,h,c])=>{const t=(y-(c-h/2))/h; return t>=0&&t<=1?R*(1-t):0;}))+.05;
- const m=new THREE.MeshBasicMaterial({color:0x223344});
- mesh(ball(.055),m,Math.cos(a)*r,y,Math.sin(a)*r,tree); bulbs.push({m,c:new THREE.Color(HUES[i%5]),k});
-}
-for(let i=0;i<22;i++){
- const [R,h,c]=tiers[i%4], t=rand(.12,.5), a=i*2.4;
- mesh(ball(.13),mat([0xb3263e,0xd9a441,0x3a6fd8][i%3],{metalness:.6,roughness:.25,flatShading:false}),Math.cos(a)*R*(1-t)*1.02,c-h/2+t*h,Math.sin(a)*R*(1-t)*1.02,tree);
-}
-
-/* cottage and pines */
-const house = new THREE.Group(); house.position.set(-2.5,FLOOR,-1.1); house.rotation.y=.45; globe.add(house);
-mesh(box(1.5,1,1.2),mat(0x7a3b2e),0,.5,0,house);
-mesh(cone(1.25,.9,4),mat(0xe6f0ff),0,1.45,0,house).rotation.y=Math.PI/4;
-mesh(box(.22,.6,.22),mat(0x4a2a1c),.42,1.6,-.1,house);
-const windowMat = new THREE.MeshBasicMaterial({color:0x1a2444});
-for(const x of [-.42,.42]) mesh(box(.3,.32,.04),windowMat,x,.55,.61,house);
-mesh(box(.28,.55,.04),mat(0x2f5d50),0,.28,.61,house);
-const smoke=[...Array(6)].map((_,i)=>mesh(ball(.12),new THREE.MeshBasicMaterial({color:0xcfd8ee,transparent:true,opacity:0,depthWrite:false}),0,0,0,house));
-for(const [x,z,s] of [[2.6,-1.9,1.1],[3.3,-.5,.8],[-3.5,.3,.7],[1.4,-3,1],[-1.2,-3.1,1.25],[-3,-2.3,.8]]){
- const p=new THREE.Group(); p.position.set(x,FLOOR,z); p.scale.setScalar(s); globe.add(p);
- mesh(cone(.6,1.1,8),mat(0x14503f),0,.7,0,p); mesh(cone(.45,.9,8),mat(0x1a5c4a),0,1.25,0,p); mesh(cone(.25,.4,8),mat(0xdcecf5),0,1.6,0,p);
-}
-
-/* sleigh that circles the sky once the tree is lit */
-const sleigh = new THREE.Group(); sleigh.visible=false; sleigh.scale.setScalar(.8); globe.add(sleigh);
-mesh(box(.6,.25,.32),mat(0xc92b45),-.3,0,0,sleigh); mesh(box(.12,.32,.32),mat(0xc92b45),-.62,.2,0,sleigh);
-mesh(ball(.17),mat(0xe5455c),-.42,.33,0,sleigh); mesh(ball(.1),mat(0xf1c9a5),-.38,.55,0,sleigh); mesh(cone(.1,.2,8),mat(0xc92b45),-.4,.7,0,sleigh);
-for(const x of [.4,.95]){ mesh(box(.3,.16,.14),mat(0x8b5a32),x,0,0,sleigh); mesh(box(.12,.15,.11),mat(0x8b5a32),x+.18,.16,0,sleigh);
- for(const lx of [-.1,.1]) mesh(box(.04,.18,.04),mat(0x5a3720),x+lx,-.16,0,sleigh); }
-mesh(ball(.045),glow(0xff3344,2),1.23,.16,0,sleigh);
-
-/* companion */
-let pet;
-function buildPet(kind){
- if(pet){ globe.remove(pet); pet.traverse(o=>{o.geometry?.dispose(); o.material?.dispose();}); }
- pet=new THREE.Group(); pet.position.set(-1.55,FLOOR,1.7); pet.rotation.y=.35; globe.add(pet);
- const P=(g,c,x,y,z)=>mesh(g,mat(c,{flatShading:false}),x,y,z,pet), eyes=(y,z,dx=.09)=>{for(const x of [-dx,dx]) P(ball(.032),0x10131f,x,y,z);};
- if(kind===0){ P(ball(.38),0xf4f8ff,0,.34,0); P(ball(.27),0xf4f8ff,0,.85,0); P(ball(.2),0xf4f8ff,0,1.23,0); eyes(1.28,.18,.07);
-  P(cone(.04,.22,8),0xff8a2a,0,1.22,.28).rotation.x=Math.PI/2; P(cyl(.14,.14,.22),0x222838,0,1.48,0); P(cyl(.22,.22,.04),0x222838,0,1.38,0);
-  P(new THREE.TorusGeometry(.19,.06,8,24),0xb3263e,0,1.06,0).rotation.x=Math.PI/2; }
- else if(kind===1||kind===2){ const c=kind===1?0xc98a4b:0x8d93a6;
-  P(ball(.32),c,0,.32,-.08).scale.set(.9,1,1); P(ball(.27),c,0,.76,.04); eyes(.82,.29);
-  P(ball(.11),0xf2e3cf,0,.7,.27); P(ball(.04),kind===1?0x10131f:0xe0708a,0,.73,.38);
-  for(const x of [-1,1]){ const e= kind===1? P(ball(.11),0x8a5427,x*.25,.82,.02) : P(cone(.1,.22,4),c,x*.15,1.03,.02);
-   if(kind===1) e.scale.set(.65,1.5,.6); else e.rotation.z=-x*.3; P(ball(.09),0xf2e3cf,x*.15,.08,.18); }
-  const tail=P(cyl(.05,.07,.5,8),c,.28,.3,-.28); tail.rotation.z=-.8; P(new THREE.TorusGeometry(.19,.045,8,24),0xb3263e,0,.55,.02).rotation.x=Math.PI/2; }
- else { P(ball(.36),0x1c2338,0,.45,0).scale.set(1,1.3,.9); P(ball(.28),0xf4f8ff,0,.4,.11).scale.set(1,1.25,.85); P(ball(.25),0x1c2338,0,.97,0); eyes(1.02,.23);
-  P(cone(.07,.17,8),0xffa62b,0,.93,.3).rotation.x=Math.PI/2; for(const x of [-.16,.16]) P(ball(.1),0xffa62b,x,.05,.2).scale.set(1,.5,1.3);
-  P(cone(.17,.3,12),0xb3263e,0,1.28,0); P(ball(.07),0xf4f8ff,0,1.45,0); }
-}
-
-/* presents */
-let presents=[];
-const WRAPS=[[0xb3263e,0xffd36b],[0x2f6fd0,0xf4f8ff],[0x2e8b68,0xff8fa3]];
-function buildPresents(count){
- presents.forEach(p=>globe.remove(p.g)); presents=[];
- const spots=[[1.35,1.55],[.15,2.15],[2.35,.45]];
- for(let i=0;i<count;i++){
-  const g=new THREE.Group(), [c,r]=WRAPS[i], rm=mat(r,{metalness:.3,roughness:.35});
-  g.position.set(spots[i][0],FLOOR,spots[i][1]); g.rotation.y=rand(-.35,.35); globe.add(g);
-  mesh(box(.7,.55,.7),mat(c),0,.28,0,g); mesh(box(.72,.57,.13),rm,0,.28,0,g); mesh(box(.13,.57,.72),rm,0,.28,0,g);
-  const lid=new THREE.Group(); lid.position.y=.6; g.add(lid);
-  mesh(box(.8,.14,.8),mat(c),0,0,0,lid); mesh(box(.82,.16,.14),rm,0,0,0,lid); mesh(box(.14,.16,.82),rm,0,0,0,lid);
-  for(const x of [-.13,.13]) mesh(new THREE.TorusGeometry(.12,.045,8,20),rm,x,.17,0,lid).rotation.y=x*3;
-  g.traverse(o=>o.userData.gift=i); presents.push({g,lid,open:false,t:0});
- }
-}
-
-/* snow */
-const SN=calm?500:1400, snowPos=new Float32Array(SN*3), snowVel=new Float32Array(SN*3);
-const inside=()=>{ for(;;){ const x=rand(-4.7,4.7),y=rand(FLOOR,4.7),z=rand(-4.7,4.7); if(x*x+y*y+z*z<22) return [x,y,z]; } };
-for(let i=0;i<SN;i++) snowPos.set(inside(),i*3);
-const dot=(()=>{ const c=el('canvas',{width:64,height:64}), g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
- r.addColorStop(0,'#fff'); r.addColorStop(.4,'rgba(255,255,255,.85)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
-const points=(arr,size,color)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(arr,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({size,color,map:dot,transparent:true,depthWrite:false})); p.frustumCulled=false; globe.add(p); return p; };
-const snow=points(snowPos,.085,0xffffff);
-let storm=0;
-
-/* the name, written by snow */
-const NN=2600, namePos=new Float32Array(NN*3), nameGoal=new Float32Array(NN*3);
-const nameCloud=points(namePos,.088,new THREE.Color(0xffc873).multiplyScalar(1.15)); nameCloud.visible=false;
-let nameT=0;
-function writeName(name){
- const c=el('canvas',{width:900,height:240}), g=c.getContext('2d',{willReadFrequently:true});
- g.font='170px "Berkshire Swash", cursive'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText(name,450,125,860);
- const d=g.getImageData(0,0,900,240).data, hits=[];
- for(let y=0;y<240;y+=3) for(let x=0;x<900;x+=3) if(d[(y*900+x)*4+3]>128) hits.push([x,y]);
- if(!hits.length) return;
- const wide=Math.min(Math.max(...hits.map(h=>h[0]))-Math.min(...hits.map(h=>h[0])),860), k=Math.min(6.4/wide,.015);
- for(let i=0;i<NN;i++){ const [x,y]=hits[Math.floor(i*hits.length/NN)];
-  nameGoal.set([(x-450)*k+rand(-.012,.012), 2.95-(y-125)*k+rand(-.012,.012), 1.35+rand(-.08,.08)],i*3);
-  namePos.set(inside(),i*3); }
- nameT=0; nameCloud.visible=true;
-}
-
-/* ---------- music box ---------- */
-let audio, master, muted=false, tuneTimer;
-const TUNES=[
- {beat:.26, n:'E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5:1.5 F5:.5 F5 E5 E5 E5:.5 E5:.5 E5 D5 D5 E5 D5:2 G5:2 E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:.5 E5:4 F5 F5 F5 F5 F5 E5 E5 E5:.5 E5:.5 G5 G5 F5 D5 C5:4'},
- {beat:.42, n:'G5:1.5 A5:.5 G5 E5:3 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 B5:3 C6:2 C6 G5:3 A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 A5:2 A5 C6:1.5 B5:.5 A5 G5:1.5 A5:.5 G5 E5:3 D6:2 D6 F6:1.5 D6:.5 B5 C6:3 E6:3 C6 G5 E5 G5:1.5 F5:.5 D5 C5:4'}];
-function ping(freq,when,vol=.16,len=1.4){
- for(const [mult,v] of [[1,1],[2,.25],[4.2,.07]]){
-  const o=audio.createOscillator(), g=audio.createGain(); o.frequency.value=freq*mult;
-  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol*v,when+.008); g.gain.exponentialRampToValueAtTime(.0001,when+len);
-  o.connect(g).connect(master); o.start(when); o.stop(when+len+.05);
- }
-}
-const hz=n=>{ const i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]; return 440*2**((i-9)/12+(+n[1]-4)); };
-function startAudio(){
- try{ audio??=new (window.AudioContext||window.webkitAudioContext)(); master??=Object.assign(audio.createGain(),{}); master.connect(audio.destination); master.gain.value=muted?0:1; audio.resume(); }catch{ audio=null; }
- $('sound').hidden=!audio;
-}
-function stopTune(){ clearTimeout(tuneTimer); if(master){ master.disconnect(); master=audio.createGain(); master.gain.value=muted?0:1; master.connect(audio.destination); } }
-function playTune(i){
- if(!audio) return; stopTune(); const tune=TUNES[i]; if(!tune) return;
- let t=audio.currentTime+.1;
- for(const tok of tune.n.split(' ')){ const [n,d=1]=tok.split(':'); ping(hz(n),t,.11); t+=d*tune.beat; }
- tuneTimer=setTimeout(()=>playTune(i),(t-audio.currentTime+1.5)*1000);
-}
-const chime=()=>{ if(audio) [0,4,7,12,16].forEach((s,i)=>ping(880*2**(s/12),audio.currentTime+i*.07,.09)); };
-$('sound').onclick=()=>{ muted=!muted; if(master) master.gain.value=muted?0:1; $('sound').textContent=muted?'🔇':'♪'; };
-document.addEventListener('visibilitychange',()=>audio&&(document.hidden?audio.suspend():audio.resume()));
-
-/* ---------- story ---------- */
-let card=defaults(), phase='', preview=false, litT=0, lit=false, lift=0, timer;
-const editing=()=>phase==='edit';
-const tx=()=>T[card.l];
-const who=()=>card.t.trim()||tx().defTo, from=()=>card.f.trim()||tx().defFrom;
-const notes=()=>card.g.map(s=>s.trim()).filter(Boolean);
-const say=(title,sub='')=>{ $('title').textContent=title; $('sub').textContent=sub; };
-const btn=(label,fn,quiet)=>el('button',{type:'button',textContent:label,onclick:fn,className:quiet?'quiet':''});
-const actions=(...b)=>{ if(preview) b.push(btn(tx().back,showEditor,true)); $('actions').replaceChildren(...b); };
-function dress(){
- const [a,b,c]=SKIES[card.s]; skyMat.uniforms.a.value.set(a); skyMat.uniforms.b.value.set(b); skyMat.uniforms.c.value.set(c);
- buildPet(card.p); drawPlate(who()); document.documentElement.lang=card.l; $('sound').setAttribute('aria-label',tx().soundL);
-}
-function reset(){ clearTimeout(timer); lit=false; litT=0; storm=0; nameCloud.visible=false; sleigh.visible=false; lift=0; $('card').hidden=true; $('note').hidden=true; presents.forEach(p=>globe.remove(p.g)); presents=[]; }
-function intro(){
- reset(); phase='intro'; dress(); stopTune(); say(tx().hello(who()),tx().helloSub(from()));
- actions(btn(tx().start,()=>{ startAudio(); playTune(card.u); toLight(); }));
-}
-function toLight(){ phase='light'; say(tx().lightT,tx().lightS); actions(btn(tx().lightB,light)); }
-function light(){
- if(phase!=='light') return; phase='lighting'; lit=true; chime(); sleigh.visible=true; say(''); actions();
- timer=setTimeout(toGifts,2600);
-}
-function toGifts(){
- const list=notes(); if(!list.length) return toShake();
- phase='gifts'; buildPresents(list.length); chime(); giftStatus();
-}
-function giftStatus(){
- say(tx().giftT,tx().giftS(presents.filter(p=>p.open).length,presents.length));
- actions(btn(tx().giftB,()=>openGift(presents.findIndex(p=>!p.open))));
-}
-function openGift(i){
- if(phase!=='gifts'||!presents[i]||!$('note').hidden) return;
- presents[i].open=true; chime(); phase='note';
- timer=setTimeout(()=>{ $('noteText').textContent=notes()[i]; $('noteClose').textContent=tx().close; $('note').hidden=false; $('noteClose').focus(); },600);
-}
-$('noteClose').onclick=()=>{ $('note').hidden=true; phase='gifts'; presents.every(p=>p.open)?toShake():giftStatus(); };
-function toShake(){ phase='shake'; say(tx().shakeT,tx().shakeS); actions(btn(tx().shakeB,shaken)); }
-function shaken(){
- if(phase!=='shake') return; phase='storm'; storm=1; chime(); say(''); actions();
- timer=setTimeout(()=>{ writeName(who()); chime(); timer=setTimeout(finale,3200); },900);
-}
-function finale(){
- phase='finale'; lift=1; say(tx().wish);
- $('card').replaceChildren(el('p',{textContent:card.m.trim()||tx().defMsg}), el('p',{textContent:tx().love}), el('p',{className:'script',textContent:from()}));
- $('card').hidden=false;
- actions(btn(tx().again,intro,true), ...(preview?[]:[btn(tx().make,makeOwn)]));
-}
-function makeOwn(){
- const mine={...defaults(), l:card.l, f:card.t, s:card.s, p:card.p, u:card.u};
- stopTune(); card=mine; showEditor();
-}
-
-/* ---------- editor ---------- */
-const DRAFT='snow-globe-draft';
-const save=()=>{ try{ localStorage.setItem(DRAFT,JSON.stringify(card)); }catch{} };
-window.claude?.hot?.snapshot?.(()=>({card,edit:editing()}));
-let dressTimer;
-function showEditor(){
- reset(); stopTune(); preview=false; phase='edit'; document.body.classList.add('editing'); lit=true; sleigh.visible=true;
- buildForm(); $('editor').hidden=false; dress(); buildPresents(notes().length||3); head(); resize();
-}
-const head=()=>say(card.t.trim()?tx().hello(who()):tx().eT, card.t.trim()?tx().helloSub(from()):tx().eS);
-function buildForm(){
- const t=tx(), f=$('editor');
- const field=(label,node)=>[el('label',{textContent:label,htmlFor:node.id}),node];
- const input=(id,key,max,tag='input')=>{ const n=el(tag,{id,maxLength:max,value:card[key]}); n.oninput=()=>{ card[key]=n.value; changed(); }; return n; };
- const select=(id,key,names,values)=>{ const n=el('select',{id},...names.map((x,i)=>el('option',{textContent:x,value:values?values[i]:i}))); n.value=card[key];
-  n.onchange=()=>{ card[key]=values?n.value:+n.value; changed(); if(key==='l') buildForm(), $('fl').focus(); }; return n; };
- const gifts=el('fieldset',{},el('legend',{textContent:t.gifts}),...[0,1,2].map(i=>{ const n=el('input',{id:'g'+i,className:'gift',maxLength:220,value:card.g[i],placeholder:t.giftPh[i]});
-  n.setAttribute('aria-label',t.giftPh[i]); n.oninput=()=>{ card.g[i]=n.value; changed(); }; return n; }));
- const msg=input('fm','m',280,'textarea'); msg.placeholder=t.defMsg;
- f.replaceChildren(el('h2',{textContent:t.eT}),
-  ...field(t.lang,select('fl','l',['English','Română'],['en','ro'])),
-  ...field(t.to,input('ft','t',28)), ...field(t.from,input('ff','f',40)), ...field(t.msg,msg), gifts,
-  el('div',{className:'row'}, el('div',{},...field(t.sky,select('fs','s',t.skies))), el('div',{},...field(t.tune,select('fu','u',t.tunes)))),
-  ...field(t.pet,select('fp','p',t.pets)),
-  el('div',{className:'buttons'}, el('button',{type:'submit',textContent:t.create}), btn(t.preview,()=>{ startAudio(); leaveEditor(); preview=true; intro(); },true)),
-  el('div',{id:'share'}));
-}
-function changed(){ save(); $('share').replaceChildren(); clearTimeout(dressTimer); dressTimer=setTimeout(()=>{ if(!editing()) return; dress(); buildPresents(notes().length||3); head(); },250); }
-function leaveEditor(){ clearTimeout(dressTimer); $('editor').hidden=true; document.body.classList.remove('editing'); resize(); }
-$('editor').onsubmit=e=>{
- e.preventDefault(); const t=tx();
- if(!card.t.trim()){ $('ft').focus(); $('share').replaceChildren(el('p',{textContent:t.needName})); return; }
- const framed=PUBLIC_URL && !['localhost','127.0.0.1'].includes(location.hostname) && window.top!==window;
- const url=(framed?PUBLIC_URL:location.href.split('#')[0])+'#'+encode(card);
- const field=el('input',{readOnly:true,value:url,onfocus:()=>field.select()}); field.setAttribute('aria-label',t.copy);
- const copy=btn(t.copy,async()=>{ try{ await navigator.clipboard.writeText(url); copy.textContent=t.copied; }catch{ field.focus(); copy.textContent=t.manual; } });
- const local=!framed && (location.protocol==='file:'||['localhost','127.0.0.1'].includes(location.hostname));
- $('share').replaceChildren(field, copy,
-  el('p',{},el('a',{href:'https://wa.me/?text='+encodeURIComponent(t.hello(who())+' 🎄 '+url),target:'_blank',rel:'noopener',textContent:t.send})),
-  el('p',{className:'hint',textContent:t.linkNote}), ...(local?[el('p',{className:'hint',textContent:t.local})]:[]));
- $('share').scrollIntoView({behavior:'smooth',block:'end'});
-};
-
-/* ---------- touch ---------- */
-const canvas=renderer.domElement, ray=new THREE.Raycaster();
-let drag=null, spin=0, spinV=0;
-canvas.onpointerdown=e=>{ drag={x:e.clientX,y:e.clientY,last:e.clientX,dir:0,turns:0,travel:0,moved:0}; canvas.setPointerCapture(e.pointerId); };
-canvas.onpointermove=e=>{
- if(!drag) return; const dx=e.clientX-drag.last; drag.last=e.clientX; drag.moved+=Math.abs(dx)+Math.abs(e.movementY||0); spinV=dx*.006; spin+=spinV;
- if(Math.abs(dx)>3){ const dir=Math.sign(dx); if(drag.dir&&dir!==drag.dir) drag.turns++; drag.dir=dir; drag.travel+=Math.abs(dx); storm=Math.min(1,storm+Math.abs(dx)/600); }
- if(phase==='shake' && drag.turns>=2 && drag.travel>200) shaken();
-};
-canvas.onpointerup=canvas.onpointercancel=e=>{
- const d=drag; drag=null; if(!d||d.moved>12) return;
- const r=canvas.getBoundingClientRect();
- ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1),camera);
- if(phase==='light' && ray.intersectObject(tree,true).length) light();
- else if(phase==='gifts'){ const hit=ray.intersectObjects(presents.map(p=>p.g),true)[0]; if(hit) openGift(hit.object.userData.gift); }
-};
-
-/* ---------- frame ---------- */
-let dist=22;
-function resize(){
- const w=stage.clientWidth||innerWidth, h=stage.clientHeight||innerHeight;
- renderer.setSize(w,h,false); composer.setSize(w,h); composer.setPixelRatio(renderer.getPixelRatio());
- camera.aspect=w/h; camera.updateProjectionMatrix();
- const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
- const wide=w>760&&editing();
- dist=Math.max((editing()&&!wide?5.6:wide?7.9:7)/tan, 5.3/(tan*camera.aspect));
- if(wide) camera.setViewOffset(w,h,190,0,w,h); else camera.clearViewOffset();
-}
-addEventListener('resize',resize); new ResizeObserver(resize).observe(stage);
-addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('note').hidden) $('noteClose').click(); });
-
-const clock=new THREE.Clock(); let time=0, drop=0, liftNow=0;
-renderer.setAnimationLoop(()=>{
- const raw=Math.min(clock.getDelta(),.5), dt=Math.min(raw,.05); time+=dt; skyMat.uniforms.time.value=time;
- litT=lit?Math.min(1,litT+dt*.45):0;
- bulbs.forEach((b,i)=>{ if(b.k<litT*1.05 && lit) b.m.color.copy(b.c).multiplyScalar(1.5+Math.sin(time*3+i)*.6); else b.m.color.set(0x223344); });
- starMat.color.set(0xffd36b).multiplyScalar(lit?2.2+Math.sin(time*2)*.3 : phase==='light'?1+Math.sin(time*5)*.6 : .35);
- star.scale.setScalar(phase==='light'?1.15+Math.sin(time*5)*.15:1); star.rotation.y=lit?Math.sin(time*.8)*.4:0;
- windowMat.color.set(lit?0xffb84d:0x1a2444).multiplyScalar(lit?1.3:1);
- warm.intensity=litT*9; hemi.intensity=.55+litT*.5;
- smoke.forEach((s,i)=>{ const k=(time*.22+i/6)%1; s.position.set(.42+Math.sin(k*5+i)*.12+k*.25,1.95+k*1.3,-.1); s.scale.setScalar(.5+k*1.4); s.material.opacity=lit?.35*(1-k):0; });
- if(sleigh.visible){ const a=time*.55; sleigh.position.set(Math.cos(a)*3.3, 2.5+Math.sin(a*2)*.3, Math.sin(a)*3.3); sleigh.rotation.y=-a-Math.PI/2; }
- if(pet){ pet.position.y=FLOOR+(lit&&!calm?Math.max(0,Math.sin(time*3.2))**8*.25:0); }
-
- drop=Math.min(1,drop+dt);
- presents.forEach((p,i)=>{ p.t=p.open?Math.min(1,p.t+dt*1.6):0;
-  p.lid.position.set(-p.t*.35,.6+Math.sin(p.t*Math.PI)*.7+p.t*.15,-p.t*.3); p.lid.rotation.z=p.t*.9;
-  p.g.position.y=FLOOR+(phase==='gifts'&&!p.open?Math.abs(Math.sin(time*2.4+i*1.3))*.12:0); });
-
- storm=Math.max(0,storm-dt*.28);
- for(let i=0;i<SN;i++){
-  const j=i*3; let x=snowPos[j],y=snowPos[j+1],z=snowPos[j+2];
-  const s=storm*storm*(calm?.3:1);
-  snowVel[j]  +=(-z*s*9 + rand(-1,1)*s*7 - snowVel[j]*1.6)*dt;
-  snowVel[j+2]+=( x*s*9 + rand(-1,1)*s*7 - snowVel[j+2]*1.6)*dt;
-  snowVel[j+1]+=((rand(-.6,1))*s*14 - (.35+(i%7)*.04) - snowVel[j+1]*1.1)*dt;
-  x+=(snowVel[j]+Math.sin(time+i)*.08)*dt; y+=snowVel[j+1]*dt; z+=snowVel[j+2]*dt;
-  if(y<FLOOR){ if(s<.02){ [x,,z]=inside(); y=rand(3,4.2); const lim=Math.sqrt(Math.max(0,22-y*y)), r=Math.hypot(x,z); if(r>lim){ x*=lim/r; z*=lim/r; } } else y=FLOOR; snowVel[j+1]=0; }
-  const r=Math.hypot(x,y,z); if(r>4.8){ const k=4.8/r; x*=k; y*=k; z*=k; }
-  snowPos[j]=x; snowPos[j+1]=y; snowPos[j+2]=z;
- }
- snow.geometry.attributes.position.needsUpdate=true;
- if(nameCloud.visible){ nameT+=raw; const k=1-Math.exp(-raw*Math.min(4,nameT*1.6));
-  for(let j=0;j<NN*3;j++) namePos[j]+=(nameGoal[j]-namePos[j])*(calm?1:k);
-  nameCloud.geometry.attributes.position.needsUpdate=true; }
-
- /* face the front while the name is showing, so it reads correctly */
- if(!drag){ spin+=spinV; spinV*=.93; const goal=nameCloud.visible?Math.round(spin/(Math.PI*2))*Math.PI*2:Math.round((spin-Math.sin(time*.25)*.14)/(Math.PI*2))*Math.PI*2+Math.sin(time*.25)*.14; spin+=(goal-spin)*dt*(nameCloud.visible?3:.7); }
- globe.rotation.y=spin;
- globe.rotation.z=calm?0:Math.sin(time*18)*storm*storm*.04;
- liftNow+=(lift-liftNow)*dt*2;
- const flat=camera.aspect>1;
- const lookY=-.45-liftNow*(flat?2.2:1.7), d=dist*(1+liftNow*(flat?.3:.12));
- camera.position.set(0,lookY+d*.13,d); camera.lookAt(0,lookY,0);
- composer.render();
-});
-
-/* ---------- start ---------- */
-try{ await Promise.race([document.fonts.load('100px "Berkshire Swash"','AȘȚ'), new Promise(r=>setTimeout(r,2500))]); }catch{}
-function boot(kept){
- const shared=decode(location.hash.slice(1));
- if(kept?.card){ card=clean(kept.card); }
- else if(shared){ card=shared; }
- else { try{ card=clean(JSON.parse(localStorage.getItem(DRAFT))); }catch{ card=defaults(); } }
- resize(); shared && !kept?.edit ? intro() : showEditor();
-}
-window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
-addEventListener('hashchange',()=>location.reload());
+<script>
+/* very old phones cannot run the module: say so instead of waiting forever */
+setTimeout(function(){ if(!window.__ready && !window.__loading) document.getElementById('words').innerHTML='<p class="soft">Globul nu poate porni aici. Deschide linkul în Safari sau Chrome, pe un telefon actualizat.</p>'; }, 12000);
 </script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
