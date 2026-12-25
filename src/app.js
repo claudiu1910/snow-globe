@@ -364,7 +364,7 @@ function engrave(name){
 /* =================== the model =================== */
 let model, mixer, clips = {}, body, ready = false;
 async function loadModel(){
- let buf = await fetch('DecompressionStream' in window ? 'glob.glb.gz' : 'glob.glb').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+ let buf = await fetch('DecompressionStream' in window ? 'assets/glob.glb.gz' : 'assets/glob.glb').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
  const head = new Uint8Array(buf,0,2);
  if(head[0]===0x1f && head[1]===0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  const gltf = await new GLTFLoader().parseAsync(buf,'');
